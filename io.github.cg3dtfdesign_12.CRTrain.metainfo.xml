@@ -11,27 +11,27 @@
   <screenshots>
     <screenshot type="default">
       <caption>Pantalla principal y configuración de rutinas</caption>
-      <image>https://githubusercontent.com</image>
+      <image>https://githubusercontent.com/1.pantalla-principal.png</image>
     </screenshot>
     <screenshot>
       <caption>Fase de preparación</caption>
-      <image>https://githubusercontent.com</image>
+      <image>https://githubusercontent.com/2.temporizador-activo-prep.png</image>
     </screenshot>
     <screenshot>
       <caption>Fase de trabajo activo</caption>
-      <image>https://githubusercontent.com</image>
+      <image>https://githubusercontent.com/3.temporizador-activo-trab.png</image>
     </screenshot>
     <screenshot>
       <caption>Fase de descanso entre ejercicios</caption>
-      <image>https://githubusercontent.com</image>
+      <image>https://githubusercontent.com/4.temporizador-activo-desc.png</image>
     </screenshot>
     <screenshot>
       <caption>Fase de descanso entre sets</caption>
-      <image>https://githubusercontent.com</image>
+      <image>https://githubusercontent.com/5.temporizador-activo-des-set.png</image>
     </screenshot>
     <screenshot>
       <caption>Menú de configuración de sonido y texto</caption>
-      <image>https://githubusercontent.com</image>
+      <image>https://githubusercontent.com/6.ajustes.png</image>
     </screenshot>
   </screenshots>
   <launchable type="desktop-id">io.github.cg3dtfdesign_12.CRTrain.desktop</launchable>
