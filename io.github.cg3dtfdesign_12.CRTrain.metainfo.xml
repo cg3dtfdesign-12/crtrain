@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.cg3dtfdesign_12.CRTrain</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>CRTrain</name>
+  <summary>Temporizador de entrenamiento por intervalos</summary>
+  <description>
+    <p>Temporizador de entrenamiento por intervalos minimalista, rápido y 100% offline. Configura rutinas personalizadas y entrena sin distracciones.</p>
+  </description>
+  <launchable type="desktop-id">io.github.cg3dtfdesign_12.CRTrain.desktop</launchable>
+  <url type="homepage">https://github.com</url>
+  <developer id="io.github.cg3dtfdesign_12">
+    <name>cg3dtfdesign-12</name>
+  </developer>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="1.0" date="2026-12-10" />
+  </releases>
+</component>

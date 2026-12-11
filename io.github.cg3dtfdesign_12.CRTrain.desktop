@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=CRTrain
+Comment=Temporizador de entrenamiento por intervalos
+Exec=crtrain.py
+Icon=io.github.cg3dtfdesign_12.CRTrain
+Terminal=false
+Type=Application
+Categories=Utility;Sports;
