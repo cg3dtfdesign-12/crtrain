@@ -8,6 +8,32 @@
   <description>
     <p>Temporizador de entrenamiento por intervalos minimalista, rápido y 100% offline. Configura rutinas personalizadas y entrena sin distracciones.</p>
   </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Pantalla principal y configuración de rutinas</caption>
+      <image>https://githubusercontent.com</image>
+    </screenshot>
+    <screenshot>
+      <caption>Fase de preparación</caption>
+      <image>https://githubusercontent.com</image>
+    </screenshot>
+    <screenshot>
+      <caption>Fase de trabajo activo</caption>
+      <image>https://githubusercontent.com</image>
+    </screenshot>
+    <screenshot>
+      <caption>Fase de descanso entre ejercicios</caption>
+      <image>https://githubusercontent.com</image>
+    </screenshot>
+    <screenshot>
+      <caption>Fase de descanso entre sets</caption>
+      <image>https://githubusercontent.com</image>
+    </screenshot>
+    <screenshot>
+      <caption>Menú de configuración de sonido y texto</caption>
+      <image>https://githubusercontent.com</image>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">io.github.cg3dtfdesign_12.CRTrain.desktop</launchable>
   <url type="homepage">https://github.com</url>
   <developer id="io.github.cg3dtfdesign_12">
