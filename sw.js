@@ -1,10 +1,11 @@
-const CACHE_NAME = 'crtrain-v2.0';
+const CACHE_NAME = 'crtrain-v2.1';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
-  './logo.svg'
+  './logo.svg',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', event => {
