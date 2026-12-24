@@ -17,6 +17,14 @@ Temporizador de entrenamiento por intervalos minimalista, rápido y 100% offline
 1. Abre **[CRTrain](https://cg3dtfdesign-12.github.io/crtrain/)** en tu navegador (Chrome, Firefox, Edge o Safari).
 2. Selecciona **"Instalar aplicación"** o **"Agregar a pantalla de inicio"** en el menú del navegador.
 
+
+## Instalación en Linux (Flatpak)
+1. Descarga el archivo **`.flatpak`** más reciente desde la sección de **[Releases](https://github.com/cg3dtfdesign-12/crtrain/releases/latest)**.
+2. Haz doble clic sobre el archivo descargado para instalarlo desde tu tienda de aplicaciones (GNOME Software / Discover), o ejecuta en terminal:
+```bash
+flatpak install --user CRTrain-*.flatpak
+```
+
 ## Licencia
 Este proyecto está bajo la licencia **GNU General Public License v3.0 (GPL-3.0)**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
 
