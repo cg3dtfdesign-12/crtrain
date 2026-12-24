@@ -15,6 +15,7 @@ class CRTrainApp(Gtk.Window):
         settings = webview.get_settings()
         settings.set_enable_webaudio(True)
         settings.set_allow_file_access_from_file_urls(True)
+        settings.set_allow_universal_access_from_file_urls(True)
 
         base_dir = os.path.dirname(os.path.abspath(__file__))
         index_path = os.path.join(base_dir, "index.html")
@@ -27,3 +28,4 @@ if __name__ == "__main__":
     app = CRTrainApp()
     app.show_all()
     Gtk.main()
+

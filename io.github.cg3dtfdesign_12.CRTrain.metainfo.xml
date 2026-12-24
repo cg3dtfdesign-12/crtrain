@@ -6,7 +6,7 @@
   <name>CRTrain</name>
   <summary>Temporizador de entrenamiento por intervalos</summary>
   <description>
-    <p>Temporizador de entrenamiento por intervalos minimalista, rápido y 100% offline. Configura rutinas personalizadas y entrena sin distracciones.</p>
+    <p>Temporizador de entrenamiento por intervalos minimalista, rápido y 100% offline. Configura rutinas personalizadas, edita tus tiempos favoritos y entrena sin distracciones.</p>
   </description>
   <screenshots>
     <screenshot type="default">
@@ -32,11 +32,17 @@
   </screenshots>
   <launchable type="desktop-id">io.github.cg3dtfdesign_12.CRTrain.desktop</launchable>
   <url type="homepage">https://github.com/cg3dtfdesign-12/crtrain</url>
+  <url type="bugtracker">https://github.com/cg3dtfdesign-12/crtrain/issues</url>
   <developer id="io.github.cg3dtfdesign_12">
     <name>cg3dtfdesign-12</name>
   </developer>
   <content_rating type="oars-1.1" />
   <releases>
-    <release version="1.0" date="2026-12-10" />
+    <release version="2.2.4" date="2026-12-24">
+      <description>
+        <p>Agrega edición de rutinas, vibración táctil, aviso en pantalla de bloqueo y mejoras de estabilidad.</p>
+      </description>
+    </release>
   </releases>
 </component>
+
