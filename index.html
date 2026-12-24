@@ -182,7 +182,7 @@
       </div>
       <div class="b" style="margin-bottom:0">
         <span class="lbl">Acerca de la App</span>
-        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.2.2<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
+        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.2.3<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
       </div>
     </div>
   </div>
@@ -450,8 +450,10 @@
       if (ac.state === 'suspended') ac.resume();
     }
 
-    function createSilentWav() {
-      const sr = 8000, secs = 30, samples = sr * secs;
+    function createSilentWav(secs) {
+      if (bgUrl) { try { URL.revokeObjectURL(bgUrl); } catch (e) {} }
+      const d = Math.max(1, Math.min(7200, Math.ceil(secs || 1)));
+      const sr = 8000, samples = sr * d;
       const buf = new ArrayBuffer(44 + samples);
       const v = new DataView(buf);
       const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -460,28 +462,40 @@
       v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true);
       v.setUint16(34, 8, true); w(36,'data'); v.setUint32(40, samples, true);
       for (let i = 44; i < 44 + samples; i++) v.setUint8(i, 128);
-      return URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
+      bgUrl = URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
+      return bgUrl;
+    }
+
+    function setPhaseAudio(durSec) {
+      ia();
+      if (!bgAud) {
+        bgAud = new Audio();
+        bgAud.volume = 0.01;
+        initMediaSession();
+      }
+      bgAud.pause();
+      if (durSec > 0) {
+        bgAud.src = createSilentWav(durSec);
+        bgAud.loop = false;
+        bgAud.currentTime = 0;
+        bgAud.play().catch(() => {});
+      }
     }
 
     function sbg() {
       ia();
       if (!bgAud) {
-        bgUrl = createSilentWav();
-        bgAud = new Audio(bgUrl);
-        bgAud.loop = true;
+        bgAud = new Audio();
         bgAud.volume = 0.01;
+        initMediaSession();
       }
-        bgAud.play().then(() => {
-      if (q[cs]) updLockScreen(Math.ceil(Math.max(0, end - Date.now()) / 1000), q[cs], true);
-      }).catch(() => {});
-
-      initMediaSession();
     }
 
     function ebg() {
       if (bgAud) {
         bgAud.pause();
-        bgAud.currentTime = 0;
+        bgAud.removeAttribute('src');
+        bgAud.load();
       }
       if ('mediaSession' in navigator) {
         navigator.mediaSession.playbackState = 'none';
@@ -661,6 +675,7 @@
       ui.td.textContent = s.t === 'done' ? '✓' : fmt(s.d);
       ui.phf.style.width = s.t === 'done' ? '0%' : '100%';
       uTl(0);
+      if (s.t !== 'done') setPhaseAudio(s.d);
       updLockScreen(s.d, s, true);
 
       if (s.t === 'prep') {
