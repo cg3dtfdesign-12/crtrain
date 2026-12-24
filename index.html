@@ -182,7 +182,7 @@
       </div>
       <div class="b" style="margin-bottom:0">
         <span class="lbl">Acerca de la App</span>
-        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.2.3<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
+        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.2.4<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
       </div>
     </div>
   </div>
@@ -202,7 +202,8 @@
     let prs = {'Tabata Clásico':{prep:10, work:20, rest:10, srest:60, sets:8, snd:'classic', vol:100, vib:true, fnt:'md', exs:'Burpees\nSentadillas con salto\nEscaladores\nFlexiones'}};
     let curP = '', editP = '', q = new Array(), cs = 0, end = 0, rem = 0, lb = -1, lastSec = -1;
     let tid = null, pau = false, ac = null, comp = null, bgAud = null, bgUrl = null, wl = null, totSec = 0;
-    let tickWorker = null, running = false;
+    let tickWorker = null, running = false, lastMetaKey = '';
+
     function fmt(sec) {
       const sTot = Math.max(0, Math.floor(sec));
       const h = Math.floor(sTot / 3600), m = Math.floor((sTot % 3600) / 60), s = sTot % 60;
@@ -304,6 +305,7 @@
       ui.volTxt.textContent = cfg.vol + '%';
       sv();
     }
+
     function readUI() {
       ['prep','work','rest','srest'].forEach(k => {
         const h = Math.max(0, Math.min(99, parseInt($(k + '-h').value) || 0));
@@ -325,7 +327,6 @@
       } catch (e) {}
       calcTot();
     }
-
     function rPrs(sel) {
       curP = sel || '';
       ui.psel.innerHTML = '<option value="">-- Personalizado (Libre) --</option>';
@@ -435,7 +436,6 @@
       } catch (e) {}
       rPrs(curP); apCfg();
     }
-
     function ia() {
       if (!ac) {
         ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -450,10 +450,8 @@
       if (ac.state === 'suspended') ac.resume();
     }
 
-    function createSilentWav(secs) {
-      if (bgUrl) { try { URL.revokeObjectURL(bgUrl); } catch (e) {} }
-      const d = Math.max(1, Math.min(7200, Math.ceil(secs || 1)));
-      const sr = 8000, samples = sr * d;
+    function createSilentWav() {
+      const sr = 8000, secs = 3600, samples = sr * secs;
       const buf = new ArrayBuffer(44 + samples);
       const v = new DataView(buf);
       const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -461,42 +459,34 @@
       v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
       v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true);
       v.setUint16(34, 8, true); w(36,'data'); v.setUint32(40, samples, true);
-      for (let i = 44; i < 44 + samples; i++) v.setUint8(i, 128);
-      bgUrl = URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
-      return bgUrl;
-    }
-
-    function setPhaseAudio(durSec) {
-      ia();
-      if (!bgAud) {
-        bgAud = new Audio();
-        bgAud.volume = 0.01;
-        initMediaSession();
+      for (let i = 44; i < 44 + samples; i++) {
+        v.setUint8(i, (i % 2 === 0) ? 129 : 127);
       }
-      bgAud.pause();
-      if (durSec > 0) {
-        bgAud.src = createSilentWav(durSec);
-        bgAud.loop = false;
-        bgAud.currentTime = 0;
-        bgAud.play().catch(() => {});
-      }
+      return URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
     }
 
     function sbg() {
       ia();
       if (!bgAud) {
-        bgAud = new Audio();
+        bgUrl = createSilentWav();
+        bgAud = new Audio(bgUrl);
+        bgAud.loop = true;
         bgAud.volume = 0.01;
         initMediaSession();
       }
+      lastMetaKey = '';
+      bgAud.currentTime = 0;
+      bgAud.play().then(() => {
+        if (q[cs]) updLockScreen(Math.ceil(Math.max(0, end - Date.now()) / 1000), q[cs], true);
+      }).catch(() => {});
     }
 
     function ebg() {
       if (bgAud) {
         bgAud.pause();
-        bgAud.removeAttribute('src');
-        bgAud.load();
+        bgAud.currentTime = 0;
       }
+      lastMetaKey = '';
       if ('mediaSession' in navigator) {
         navigator.mediaSession.playbackState = 'none';
       }
@@ -519,7 +509,7 @@
       return Math.min(totSec, past + curElap);
     }
 
-    function updLockScreen(secLeft, step, syncMeta = false) {
+    function updLockScreen(secLeft, step, syncPos = false) {
       const timeStr = step.t === 'done' ? '✓ Completado' : fmt(secLeft);
       const totElapStr = fmt(getTotalElapsed(secLeft));
       const totDurStr = fmt(totSec);
@@ -530,11 +520,17 @@
       if (!('mediaSession' in navigator)) return;
       navigator.mediaSession.playbackState = pau ? 'paused' : 'playing';
 
-      if (syncMeta) {
+      const mTitle = statusPrefix + step.l + ' (' + fmt(step.d) + ')';
+      const mArtist = step.e + ' • Total: ' + totDurStr;
+      const mAlbum = step.r + ' • CRTrain';
+      const mKey = mTitle + '|' + mArtist + '|' + mAlbum;
+
+      if (mKey !== lastMetaKey) {
+        lastMetaKey = mKey;
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: statusPrefix + step.l + ' (' + fmt(step.d) + ')',
-          artist: step.e + ' • Total: ' + totDurStr,
-          album: step.r + ' • CRTrain',
+          title: mTitle,
+          artist: mArtist,
+          album: mAlbum,
           artwork: [
             { src: './icon-512.png', sizes: '512x512', type: 'image/png' },
             { src: 'icon.svg', sizes: '512x512', type: 'image/svg+xml' }
@@ -542,7 +538,7 @@
         });
       }
 
-      if ('setPositionState' in navigator.mediaSession && step.d > 0) {
+      if (syncPos && 'setPositionState' in navigator.mediaSession && step.d > 0) {
         try {
           const elapsed = Math.max(0, Math.min(step.d, step.d - secLeft));
           navigator.mediaSession.setPositionState({
@@ -556,7 +552,7 @@
 
     async function rwl() { try { if ('wakeLock' in navigator) wl = await navigator.wakeLock.request('screen'); } catch (e) {} }
     function lwl() { if (wl) { try { wl.release(); } catch (e) {} wl = null; } }
-        document.addEventListener('visibilitychange', () => {
+    document.addEventListener('visibilitychange', () => {
       if (running && !pau) {
         if (document.visibilityState === 'visible') rwl();
         tk();
@@ -675,7 +671,6 @@
       ui.td.textContent = s.t === 'done' ? '✓' : fmt(s.d);
       ui.phf.style.width = s.t === 'done' ? '0%' : '100%';
       uTl(0);
-      if (s.t !== 'done') setPhaseAudio(s.d);
       updLockScreen(s.d, s, true);
 
       if (s.t === 'prep') {
@@ -706,7 +701,7 @@
         if (lf !== lastSec) {
           lastSec = lf;
           ui.td.textContent = fmt(lf);
-          updLockScreen(lf, q[cs]);
+          updLockScreen(lf, q[cs], false);
         }
         if (lf <= 3 && lf !== lb) {
           lb = lf;
@@ -735,7 +730,7 @@
         ui.bp.textContent = 'REANUDAR';
         if (bgAud) bgAud.pause();
         lwl();
-        updLockScreen(Math.ceil(rem / 1000), q[cs]);
+        updLockScreen(Math.ceil(rem / 1000), q[cs], true);
       } else {
         end = Date.now() + rem;
         ui.bp.textContent = 'PAUSAR';
@@ -760,4 +755,3 @@
   </script>
 </body>
 </html>
-
