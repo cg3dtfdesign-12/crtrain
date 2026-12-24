@@ -17,10 +17,12 @@ modules:
       - install -D index.html /app/bin/index.html
       - install -D icon.svg /app/bin/icon.svg
       - install -D logo.svg /app/bin/logo.svg
+      - install -D icon-512.png /app/bin/icon-512.png
       - install -D icon.svg /app/share/icons/hicolor/scalable/apps/io.github.cg3dtfdesign_12.CRTrain.svg
       - install -D io.github.cg3dtfdesign_12.CRTrain.desktop /app/share/applications/io.github.cg3dtfdesign_12.CRTrain.desktop
       - install -D io.github.cg3dtfdesign_12.CRTrain.metainfo.xml /app/share/metainfo/io.github.cg3dtfdesign_12.CRTrain.metainfo.xml
     sources:
-      - type: dir
-        path: .
+      - type: git
+        url: https://github.com/cg3dtfdesign-12/crtrain.git
+        commit: e08ddff4b109166a0480248916dc68796bd8b0e7
 
