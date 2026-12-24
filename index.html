@@ -182,7 +182,7 @@
       </div>
       <div class="b" style="margin-bottom:0">
         <span class="lbl">Acerca de la App</span>
-        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.2.1<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
+        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.2.2<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
       </div>
     </div>
   </div>
@@ -471,7 +471,10 @@
         bgAud.loop = true;
         bgAud.volume = 0.01;
       }
-      bgAud.play().catch(() => {});
+        bgAud.play().then(() => {
+      if (q[cs]) updLockScreen(Math.ceil(Math.max(0, end - Date.now()) / 1000), q[cs], true);
+      }).catch(() => {});
+
       initMediaSession();
     }
 
@@ -502,7 +505,7 @@
       return Math.min(totSec, past + curElap);
     }
 
-    function updLockScreen(secLeft, step, syncMedia = false) {
+    function updLockScreen(secLeft, step, syncMeta = false) {
       const timeStr = step.t === 'done' ? '✓ Completado' : fmt(secLeft);
       const totElapStr = fmt(getTotalElapsed(secLeft));
       const totDurStr = fmt(totSec);
@@ -510,17 +513,21 @@
 
       document.title = (pau ? '⏸ ' : '') + timeStr + ' • ' + step.e + ' (' + totElapStr + ')';
 
-      if (!syncMedia || !('mediaSession' in navigator)) return;
+      if (!('mediaSession' in navigator)) return;
       navigator.mediaSession.playbackState = pau ? 'paused' : 'playing';
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: statusPrefix + step.l + ' (' + fmt(step.d) + ')',
-        artist: step.e + ' • Total: ' + totDurStr,
-        album: step.r + ' • CRTrain',
-        artwork: [
-          { src: './icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon.svg', sizes: '512x512', type: 'image/svg+xml' }
-        ]
-      });
+
+      if (syncMeta) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: statusPrefix + step.l + ' (' + fmt(step.d) + ')',
+          artist: step.e + ' • Total: ' + totDurStr,
+          album: step.r + ' • CRTrain',
+          artwork: [
+            { src: './icon-512.png', sizes: '512x512', type: 'image/png' },
+            { src: 'icon.svg', sizes: '512x512', type: 'image/svg+xml' }
+          ]
+        });
+      }
+
       if ('setPositionState' in navigator.mediaSession && step.d > 0) {
         try {
           const elapsed = Math.max(0, Math.min(step.d, step.d - secLeft));
