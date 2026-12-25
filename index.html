@@ -184,7 +184,7 @@
       </div>
       <div class="b" style="margin-bottom:0">
         <span class="lbl">Acerca de la App</span>
-        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.3.4<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
+        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.3.5<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
       </div>
     </div>
   </div>
@@ -722,6 +722,8 @@
 
     function tk() {
       if (pau || !running) return;
+      if (bgAud && bgAud.paused) { bgAud.play().catch(() => {}); }
+      if (ac && ac.state === 'suspended') { ac.resume().catch(() => {}); }
       const ms = end - Date.now(), lf = Math.ceil(ms / 1000), dur = q[cs].d;
       if (lf > 0) {
         const phPct = dur > 0 ? Math.max(0, Math.min(100, (ms / (dur * 1000)) * 100)) : 0;
