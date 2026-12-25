@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crtrain-v2.3.2';
+const CACHE_NAME = 'crtrain-v2.3.4.4';
 const ASSETS = [
   './',
   './index.html',

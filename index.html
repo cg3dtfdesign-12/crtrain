@@ -184,7 +184,7 @@
       </div>
       <div class="b" style="margin-bottom:0">
         <span class="lbl">Acerca de la App</span>
-        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.3.2<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
+        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.3.4<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
       </div>
     </div>
   </div>
@@ -487,6 +487,11 @@
         bgAud = new Audio('./silence.mp3');
         bgAud.loop = true;
         bgAud.volume = 0.01;
+        bgAud.addEventListener('pause', () => {
+          if (running && !pau) {
+            setTimeout(() => { if (running && !pau) bgAud.play().catch(() => {}); }, 300);
+          }
+        });
         initMediaSession();
       }
       lastMetaKey = '';
@@ -612,6 +617,7 @@
       const mult = (cfg.vol !== undefined ? cfg.vol : 100) / 100;
       if (mult <= 0) return;
       ia();
+      if (ac && ac.state !== 'running') { ac.resume().catch(() => {}); }
       const n = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
       o.connect(g);
       g.connect(comp || ac.destination);
