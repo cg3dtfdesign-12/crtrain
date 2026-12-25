@@ -184,7 +184,7 @@
       </div>
       <div class="b" style="margin-bottom:0">
         <span class="lbl">Acerca de la App</span>
-        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.3<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
+        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.3.1<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
       </div>
     </div>
   </div>
@@ -544,8 +544,7 @@
 
       const phaseTag = step.t === 'work' ? 'TRABAJO' : (step.t === 'prep' ? 'PREPARACIÓN' : (step.t === 'done' ? 'FINALIZADO' : 'DESCANSO'));
       const setShort = step.r.replace(' • ', ' · ');
-      const elapNow = getTotalElapsed(secLeft);
-      const mArtist = step.t === 'done' ? 'Buen trabajo' : (phaseTag + ' · ' + setShort + ' · ' + fmtShort(elapNow) + ' / ' + fmtShort(totSec));
+      const mArtist = step.t === 'done' ? 'Buen trabajo' : (phaseTag + ' · ' + setShort + ' · Restante: ' + fmtShort(secLeft));
       const mAlbum = 'CRTrain';
       const mKey = mTitle + '|' + mArtist + '|' + mAlbum;
 
