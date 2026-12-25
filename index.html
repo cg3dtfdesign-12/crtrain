@@ -25,6 +25,7 @@
     .b{text-align:left}
     .lbl{font-size:1rem;font-weight:600;display:block}
     .sub{font-size:.78rem;opacity:.6;display:block;margin-bottom:4px}
+    .vib-st{font-size:.74rem;color:var(--acc);margin-top:6px;min-height:1em;opacity:.9}
     .ctr{display:flex;align-items:center;gap:8px}
     .adj{width:38px;height:38px;border-radius:12px;border:none;background:#3f3f46;color:#fff;font-size:1.3rem;font-weight:700;cursor:pointer}
     .hms{display:flex;align-items:center;gap:3px}
@@ -171,6 +172,7 @@
           <button id="vib-on" class="bs vib-btn act" onclick="svib(true)">Activada</button>
           <button id="vib-off" class="bs vib-btn" onclick="svib(false)">Desactivada</button>
         </div>
+        <div id="vib-st" class="vib-st"></div>
       </div>
       <div class="b">
         <span class="lbl">Tamaño de Texto</span>
@@ -182,7 +184,7 @@
       </div>
       <div class="b" style="margin-bottom:0">
         <span class="lbl">Acerca de la App</span>
-        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.2.4<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
+        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.3<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
       </div>
     </div>
   </div>
@@ -237,9 +239,22 @@
       if (tid) { clearInterval(tid); tid = null; }
     }
 
-    function vib(pat) {
-      if (!cfg.vib || !('vibrate' in navigator)) return;
-      try { navigator.vibrate(pat); } catch (e) {}
+    function vib(pat, isTest = false) {
+      const st = $('vib-st');
+      if (!cfg.vib) { if (st) st.textContent = ''; return; }
+      if (!('vibrate' in navigator)) {
+        if (st && isTest) st.textContent = 'No compatible en este dispositivo/navegador';
+        return;
+      }
+      try {
+        navigator.vibrate(0);
+        const ok = navigator.vibrate(pat);
+        if (st && isTest) {
+          st.textContent = ok ? 'Pulso enviado (si no vibra, revisa modo silencio o ahorro de batería)' : 'Bloqueada por el navegador o ajustes del sistema';
+        }
+      } catch (e) {
+        if (st && isTest) st.textContent = 'Error al activar vibración en este navegador';
+      }
     }
 
     function svib(on) {
@@ -247,7 +262,8 @@
       $('vib-on').classList.toggle('act', cfg.vib);
       $('vib-off').classList.toggle('act', !cfg.vib);
       sv();
-      if (cfg.vib) vib([120, 60, 120]);
+      if (cfg.vib) vib([150, 70, 150], true);
+      else if ($('vib-st')) $('vib-st').textContent = '';
     }
 
     function bldQ() {
@@ -468,8 +484,7 @@
     function sbg() {
       ia();
       if (!bgAud) {
-        bgUrl = createSilentWav();
-        bgAud = new Audio(bgUrl);
+        bgAud = new Audio('./silence.mp3');
         bgAud.loop = true;
         bgAud.volume = 0.01;
         initMediaSession();
@@ -520,9 +535,18 @@
       if (!('mediaSession' in navigator)) return;
       navigator.mediaSession.playbackState = pau ? 'paused' : 'playing';
 
-      const mTitle = statusPrefix + step.l + ' (' + fmt(step.d) + ')';
-      const mArtist = step.e + ' • Total: ' + totDurStr;
-      const mAlbum = step.r + ' • CRTrain';
+      const fmtShort = sec => sec >= 3600 ? fmt(sec) : fmt(sec).slice(3);
+      let mTitle = step.e;
+      if (step.t === 'prep') mTitle = step.e.replace('Primero: ', 'Prepárate: ');
+      else if (step.t === 'rest' || step.t === 'srest') mTitle = step.e.replace('Siguiente: ', 'Descanso → ').replace('Siguiente Set: ', 'Descanso Set → ');
+      else if (step.t === 'done') mTitle = '✓ Entrenamiento terminado';
+      if (pau && step.t !== 'done') mTitle = '⏸ ' + mTitle;
+
+      const phaseTag = step.t === 'work' ? 'TRABAJO' : (step.t === 'prep' ? 'PREPARACIÓN' : (step.t === 'done' ? 'FINALIZADO' : 'DESCANSO'));
+      const setShort = step.r.replace(' • ', ' · ');
+      const elapNow = getTotalElapsed(secLeft);
+      const mArtist = step.t === 'done' ? 'Buen trabajo' : (phaseTag + ' · ' + setShort + ' · ' + fmtShort(elapNow) + ' / ' + fmtShort(totSec));
+      const mAlbum = 'CRTrain';
       const mKey = mTitle + '|' + mArtist + '|' + mAlbum;
 
       if (mKey !== lastMetaKey) {
