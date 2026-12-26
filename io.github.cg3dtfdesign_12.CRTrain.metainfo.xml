@@ -38,9 +38,9 @@
   </developer>
   <content_rating type="oars-1.1" />
   <releases>
-    <release version="2.2.4" date="2026-12-24">
+    <release version="2.3.7" date="2026-12-25">
       <description>
-        <p>Agrega edición de rutinas, vibración táctil, aviso en pantalla de bloqueo y mejoras de estabilidad.</p>
+        <p>Mejora la tarjeta de pantalla de bloqueo minimalista, refuerza diagnóstico de vibración y estabilidad en segundo plano.</p>
       </description>
     </release>
   </releases>
