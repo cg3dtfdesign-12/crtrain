@@ -184,7 +184,7 @@
       </div>
       <div class="b" style="margin-bottom:0">
         <span class="lbl">Acerca de la App</span>
-        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.3.6<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
+        <p class="info-txt"><strong>CRTrain</strong> • Versión 2.3.7<br>Temporizador de entrenamiento por intervalos personalizable. Configura tus rutinas, guarda tus tiempos favoritos y entrena sin distracciones.</p>
       </div>
     </div>
   </div>
@@ -462,6 +462,13 @@
         comp.attack.value = 0.003;
         comp.release.value = 0.25;
         comp.connect(ac.destination);
+        const keepOsc = ac.createOscillator();
+        const keepGain = ac.createGain();
+        keepOsc.frequency.value = 1;
+        keepGain.gain.value = 0.0001;
+        keepOsc.connect(keepGain);
+        keepGain.connect(ac.destination);
+        keepOsc.start();
       }
       if (ac.state === 'suspended') ac.resume();
     }
@@ -635,6 +642,23 @@
       return URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
     }
 
+    function unlockTones() {
+      ['tk', 'start', 'rest'].forEach(ev => {
+        const snd = cfg.snd || 'classic';
+        const key = snd + '_' + ev;
+        if (!toneAuds[key]) {
+          let f = 650, d = 0.4, tp = 'square';
+          if (snd === 'classic') { tp = 'square'; f = ev === 'tk' ? 500 : (ev === 'start' ? 950 : 650); d = ev === 'tk' ? 0.14 : 0.45; }
+          else if (snd === 'bell') { tp = 'triangle'; f = ev === 'tk' ? 800 : (ev === 'start' ? 1200 : 700); d = ev === 'tk' ? 0.16 : 0.85; }
+          else { tp = 'sine'; f = ev === 'tk' ? 330 : (ev === 'start' ? 523 : 392); d = ev === 'tk' ? 0.16 : 0.5; }
+          toneAuds[key] = new Audio(makeToneWav(f, d, tp));
+        }
+        const a = toneAuds[key];
+        a.volume = 0;
+        a.play().then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
+      });
+    }
+
     function playBgTone(ev) {
       const mult = (cfg.vol !== undefined ? cfg.vol : 100) / 100;
       if (mult <= 0) return;
@@ -658,7 +682,6 @@
       if (mult <= 0) return;
       if (document.visibilityState !== 'visible') {
         playBgTone(ev);
-        return;
       }
       ia();
       if (ac && ac.state !== 'running') { ac.resume().catch(() => {}); }
@@ -707,7 +730,7 @@
       if (totSec <= 0) { alert('Configura al menos un tiempo y sets mayores a 0.'); return; }
       ui.totT.textContent = 'Total: ' + fmt(totSec);
       ui.elapT.textContent = '00:00:00';
-      sbg(); rwl();
+      sbg(); unlockTones(); rwl();
       cs = 0; pau = false; cancelExit();
       ui.bp.textContent = 'PAUSAR';
       ui.stp.style.display = 'none';
