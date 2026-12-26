@@ -25,5 +25,5 @@ modules:
     sources:
       - type: git
         url: https://github.com/cg3dtfdesign-12/crtrain.git
-        commit: e08ddff4b109166a0480248916dc68796bd8b0e7
+        commit: da8e9e56eecf47992e2f8df45147afcc6a371b1b
 
